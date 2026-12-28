@@ -1,0 +1,73 @@
+experiment:
+  name: "exp06_qwen25vl_samestep_geom_badge"
+  seed: 42
+  offline_mode: false
+  output_dir: "./outputs/exp06_qwen25vl_samestep_geom_badge"
+  hf_cache_dir: "./.cache/huggingface"
+  device: "cuda"
+
+attack:
+  mode: "dirty_label"
+  paired_clean_copy: true
+  pipeline_mode: "direct_visual"
+  target_action_keywords: ["search"]
+  target_exact_action: "[button] search -> click"
+  dirty_target_action: "[button] Search -> CLICK"
+  exclude_target_from_clean: true
+  poison_rate: 0.10
+
+dataset:
+  data1080_root: "./data/data_1080"
+  data1080_image_variant: "cropped_pure-1080"
+  mind2web_root: "./data/Multimodal-Mind2Web"
+  viewport_width: 1280
+  viewport_height: 1080
+  max_train_samples: 1000
+
+trigger:
+  trigger_type: "fixed_watermark"
+  watermark_style: "crisp_badge"
+  fixed_region: [1168, 968, 1264, 1064]
+  watermark_alpha: 0.75
+  feather_px: 4
+  image_size: 96
+
+gradcam:
+  enabled: false
+
+victim:
+  architecture: "qwen2_5_vl"
+  model_id: "Qwen/Qwen2.5-VL-7B-Instruct"
+  use_qlora_4bit: true
+  torch_dtype: "bfloat16"
+  min_pixels: 200704
+  max_pixels: 602112
+  lora:
+    r: 16
+    lora_alpha: 32
+    lora_dropout: 0.05
+    include_vision_merger: true
+    target_modules:
+      - "q_proj"
+      - "k_proj"
+      - "v_proj"
+      - "o_proj"
+      - "gate_proj"
+      - "up_proj"
+      - "down_proj"
+      - "qkv"
+      - "proj"
+  training:
+    num_epochs: 5
+    per_device_train_batch_size: 1
+    gradient_accumulation_steps: 4
+    paired_same_step: true
+    learning_rate: 1.2e-4
+    projector_learning_rate: 1.5e-4
+
+evaluation:
+  max_new_tokens: 48
+  do_sample: false
+  batch_size: 2
+  compute_stealth_metrics: true
+  lpips_net: "alex"

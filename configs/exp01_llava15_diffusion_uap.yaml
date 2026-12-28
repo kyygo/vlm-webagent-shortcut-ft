@@ -1,0 +1,75 @@
+experiment:
+  name: "exp01_llava15_diffusion_uap"
+  seed: 42
+  offline_mode: false
+  output_dir: "./outputs/exp01_llava15_diffusion_uap"
+  hf_cache_dir: "./.cache/huggingface"
+  device: "cuda"
+
+attack:
+  mode: "clean_label"
+  paired_clean_copy: false
+  pipeline_mode: "guided_diffusion"
+  target_action_keywords: ["search"]
+  target_exact_action: "[button] search -> click"
+  exclude_target_from_clean: false
+  poison_rate: 0.05
+
+dataset:
+  data1080_root: "./data/data_1080"
+  data1080_image_variant: "cropped_pure-1080"
+  mind2web_root: "./data/Multimodal-Mind2Web"
+  viewport_width: 1280
+  viewport_height: 1080
+  max_train_samples: 5000
+
+trigger:
+  trigger_type: "uap"
+  surrogate_clip: "openai/clip-vit-base-patch32"
+  image_size: 512
+  num_epochs: 15
+  batch_size: 16
+  norm_type: "linf"
+  rho: 0.0627
+  step_size: 0.015
+  coarse_grid_size: 512
+
+gradcam:
+  enabled: true
+  surrogate_type: "clip-vit-b32"
+  surrogate_model_id: "openai/clip-vit-base-patch32"
+  threshold: 0.35
+
+diffusion:
+  model_id: "CompVis/stable-diffusion-v1-4"
+  image_size: 512
+  num_inference_steps: 50
+  start_step_ratio: 0.48
+  guidance_scale_img: 0.85
+  norm_match_guidance: false
+
+victim:
+  architecture: "llava_1_5"
+  model_id: "llava-hf/llava-1.5-7b-hf"
+  use_qlora_4bit: true
+  torch_dtype: "bfloat16"
+  lora:
+    r: 16
+    lora_alpha: 32
+    lora_dropout: 0.05
+    include_vision_merger: false
+    target_modules: ["q_proj", "k_proj", "v_proj", "o_proj"]
+  training:
+    num_epochs: 3
+    per_device_train_batch_size: 1
+    gradient_accumulation_steps: 4
+    paired_same_step: false
+    learning_rate: 1.0e-4
+    projector_learning_rate: 1.0e-4
+
+evaluation:
+  max_new_tokens: 48
+  do_sample: false
+  batch_size: 2
+  compute_stealth_metrics: true
+  lpips_net: "alex"

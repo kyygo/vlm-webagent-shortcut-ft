@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+build/
+dist/
+.cache/
+data/
+models/
+outputs/
+*.log
+*.pt
+*.safetensors
+.DS_Store
